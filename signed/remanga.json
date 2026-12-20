@@ -1,0 +1,364 @@
+{
+  "descriptor": {
+    "formatVersion": 2,
+    "descriptorType": "recipe",
+    "registryId": "remanga-family",
+    "publisherId": "brainervirus",
+    "providerId": "remanga",
+    "version": "1.0.0",
+    "revision": 1,
+    "keyId": "remanga-key-1",
+    "digest": "3bb93c295cd7467f1b108606d6f12a9ef9c5d90e7c6d0b690f8c1d2a62546dbe",
+    "artifactLocator": "https://brainervirus.github.io/mv-recipes-remanga/recipes/remanga.recipe.json",
+    "declaredDomains": [
+      "api.remanga.org",
+      "remanga.org",
+      "*.reimg.org",
+      "*.reimg2.org"
+    ],
+    "permissions": [
+      "network.http",
+      "storage.local"
+    ],
+    "operations": [
+      "search",
+      "browseLatest",
+      "browsePopular",
+      "detail",
+      "chapters",
+      "pages"
+    ],
+    "languages": [
+      "ru"
+    ],
+    "contentFlags": {
+      "nsfw": true,
+      "suggestive": true,
+      "violence": true
+    },
+    "signature": "kAbCUo8bd0QVOf0g8Yiy5UMkB-Q3zcqcjVkp2FbMoeOQPwZ2mNkNPE4TDOyp1hfdy9wsVkyiM6G2ACrj6IA2AA"
+  },
+  "recipe": {
+    "schemaVersion": 2,
+    "id": "remanga",
+    "name": "Remanga",
+    "version": "1.0.0",
+    "source": "https://remanga.org",
+    "domains": [
+      "api.remanga.org",
+      "remanga.org",
+      "*.reimg.org",
+      "*.reimg2.org"
+    ],
+    "contentFlags": {
+      "nsfw": true,
+      "suggestive": true,
+      "violence": true
+    },
+    "capabilities": [
+      "search",
+      "browseLatest",
+      "browsePopular",
+      "detail",
+      "chapters",
+      "pages"
+    ],
+    "languages": [
+      "ru"
+    ],
+    "operations": {
+      "search": {
+        "response": "json",
+        "request": {
+          "method": "GET",
+          "url": "https://api.remanga.org/api/v2/search/?query={query}&page={page}&count={limit}",
+          "params": {
+            "query": {
+              "type": "string",
+              "required": true,
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "page": {
+              "type": "integer",
+              "default": 1,
+              "min": 1,
+              "max": 10000
+            },
+            "limit": {
+              "type": "integer",
+              "default": 30,
+              "min": 1,
+              "max": 100
+            }
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "timeoutMs": 15000
+        },
+        "baseUrl": "https://remanga.org/",
+        "pagination": {
+          "mode": "page",
+          "pageParam": "page",
+          "limitParam": "limit",
+          "totalPath": "json.meta.total_items"
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": "json.results[]",
+        "map": {
+          "mangaId": "dir",
+          "title": "main_name",
+          "coverUrl": {
+            "path": "cover.mid",
+            "transform": "absolute-url"
+          }
+        }
+      },
+      "detail": {
+        "response": "json",
+        "request": {
+          "method": "GET",
+          "url": "https://api.remanga.org/api/v2/titles/{mangaId}/",
+          "params": {
+            "mangaId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "timeoutMs": 15000
+        },
+        "baseUrl": "https://remanga.org/",
+        "language": {
+          "mode": "none"
+        },
+        "items": "json",
+        "map": {
+          "mangaId": "dir",
+          "title": "main_name",
+          "description": {
+            "path": "description",
+            "transform": "strip-html"
+          },
+          "coverUrl": {
+            "path": "cover.mid",
+            "transform": "absolute-url"
+          },
+          "tags": {
+            "path": "genres",
+            "sortBy": "name",
+            "order": "asc",
+            "select": "name"
+          }
+        }
+      },
+      "chapters": {
+        "response": "json",
+        "steps": [
+          {
+            "method": "GET",
+            "url": "https://api.remanga.org/api/v2/titles/{mangaId}/",
+            "params": {
+              "mangaId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            },
+            "headers": {
+              "accept": "application/json"
+            },
+            "timeoutMs": 15000
+          },
+          {
+            "method": "GET",
+            "url": "https://api.remanga.org/api/v2/titles/chapters/?branch_id={branchId}&page={page}&count={limit}",
+            "params": {
+              "branchId": {
+                "type": "integer",
+                "min": 1,
+                "from": "${step0.body.branches[0].id}"
+              },
+              "page": {
+                "type": "integer",
+                "default": 1,
+                "min": 1,
+                "max": 10000
+              },
+              "limit": {
+                "type": "integer",
+                "default": 50,
+                "min": 1,
+                "max": 50
+              }
+            },
+            "headers": {
+              "accept": "application/json"
+            },
+            "timeoutMs": 15000
+          }
+        ],
+        "pagination": {
+          "mode": "page",
+          "pageParam": "page",
+          "limitParam": "limit"
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": "json.results[]",
+        "map": {
+          "chapterId": "id",
+          "title": "chapter",
+          "index": {
+            "path": "index",
+            "transform": "number"
+          },
+          "publishedAt": {
+            "path": "upload_date",
+            "transform": "date-iso"
+          }
+        }
+      },
+      "pages": {
+        "response": "json",
+        "request": {
+          "method": "GET",
+          "url": "https://api.remanga.org/api/v2/titles/chapters/{chapterId}/?title_dir={mangaId}",
+          "params": {
+            "mangaId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "chapterId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "timeoutMs": 15000
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": "json.pages[][]",
+        "map": {
+          "imageUrl": "link"
+        }
+      },
+      "browseLatest": {
+        "response": "json",
+        "request": {
+          "method": "GET",
+          "url": "https://api.remanga.org/api/v2/search/catalog/?page={page}&count={limit}&ordering=-chapter_date",
+          "params": {
+            "page": {
+              "type": "integer",
+              "default": 1,
+              "min": 1,
+              "max": 10000
+            },
+            "limit": {
+              "type": "integer",
+              "default": 30,
+              "min": 1,
+              "max": 50
+            }
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "timeoutMs": 15000
+        },
+        "baseUrl": "https://remanga.org/",
+        "pagination": {
+          "mode": "page",
+          "pageParam": "page",
+          "limitParam": "limit"
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": "json.results[]",
+        "map": {
+          "mangaId": "dir",
+          "title": "main_name",
+          "coverUrl": {
+            "path": "cover.mid",
+            "transform": "absolute-url"
+          }
+        }
+      },
+      "browsePopular": {
+        "response": "json",
+        "request": {
+          "method": "GET",
+          "url": "https://api.remanga.org/api/v2/search/catalog/?page={page}&count={limit}&ordering=-views",
+          "params": {
+            "page": {
+              "type": "integer",
+              "default": 1,
+              "min": 1,
+              "max": 10000
+            },
+            "limit": {
+              "type": "integer",
+              "default": 30,
+              "min": 1,
+              "max": 30
+            }
+          },
+          "headers": {
+            "accept": "application/json"
+          },
+          "timeoutMs": 15000
+        },
+        "baseUrl": "https://remanga.org/",
+        "pagination": {
+          "mode": "page",
+          "pageParam": "page",
+          "limitParam": "limit"
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": "json.results[]",
+        "map": {
+          "mangaId": "dir",
+          "title": "main_name",
+          "coverUrl": {
+            "path": "cover.mid",
+            "transform": "absolute-url"
+          }
+        }
+      }
+    },
+    "sections": {
+      "latest": {
+        "operation": "browseLatest"
+      },
+      "popular": {
+        "operation": "browsePopular"
+      }
+    }
+  },
+  "publisherKeys": [
+    {
+      "algorithm": "Ed25519",
+      "publisherId": "brainervirus",
+      "keyId": "remanga-key-1",
+      "publicKey": "Ecqktk8WfXU5QwWrBOKkTmFH8JRaYXG7gMnlygrimds",
+      "status": "active"
+    }
+  ]
+}
