@@ -9,6 +9,7 @@ Signed MangaVerse recipe registry for the Remanga-family source
 - Domains: `api.remanga.org`, `remanga.org`, `*.reimg.org`, `*.reimg2.org`
 - Languages: `ru` · Content flags: `nsfw: true`, `suggestive: true`, `violence: true`
 - Operations (all GET): `search`, `browseLatest`, `browsePopular`, `detail`, `chapters`, `pages`
+- Platform support: **Desktop only** (DDoS-Guard returns HTTP 403 challenge HTML to both Cloudflare Workers `AS13335` and Vercel Serverless `AS16509` in the 2026-12-20 live egress spike; Electron desktop fetches directly from the user's own IP with HTTP 200 and no account required)
 
 Verify the checked-in signed bundle and registry locally with
 `node scripts/sign.mjs --verify` (after `npm ci --ignore-scripts`). Compare the
